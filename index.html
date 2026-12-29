@@ -2,131 +2,435 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>tileGo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>tileGo — Tactical Grid Duel</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --tile: #334155;
-    --tile-hover: #475569;
+    --bg: #070b14;
+    --bg-grad: radial-gradient(circle at 50% 0%, #152238 0%, #070b14 65%);
+    --panel: rgba(17, 25, 40, 0.85);
+    --border: rgba(148, 163, 184, 0.16);
+    --tile: #1e293b;
+    --tile-border: #334155;
+    --tile-hover: #2d3e57;
     --locked: #0b1120;
-    --hide: #22c55e;
-    --strike: #ef4444;
+    --hide: #10b981;
+    --hide-glow: rgba(16, 185, 129, 0.45);
+    --strike: #f43f5e;
+    --strike-glow: rgba(244, 63, 94, 0.45);
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.35);
     --text: #f8fafc;
     --muted: #94a3b8;
-    --accent: #38bdf8;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    margin: 0; padding: 16px;
-    background: var(--bg); color: var(--text);
-    display: flex; flex-direction: column; align-items: center;
+    margin: 0;
+    padding: 16px 12px 32px;
+    min-height: 100vh;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  .wrap { width: 100%; max-width: 760px; }
+
+  .wrap { width: 100%; max-width: 780px; }
+
+  /* Header */
+  .hero {
+    text-align: center;
+    padding: 14px 10px 18px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    margin: 0;
+    background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo-icon {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 10px);
+    gap: 3px;
+  }
+  .logo-icon span {
+    width: 10px; height: 10px; border-radius: 3px;
+    background: #38bdf8;
+  }
+  .logo-icon span:nth-child(2) { background: #f43f5e; }
+  .logo-icon span:nth-child(3) { background: #10b981; }
+  .logo-icon span:nth-child(4) { background: #334155; }
+  .tagline {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 6px;
+    letter-spacing: 0.2px;
+  }
+
+  /* Glass Card */
   .card {
-    background: var(--panel); border-radius: 12px;
-    padding: 16px; margin-bottom: 14px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   }
-  h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: 0.5px; }
-  h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); }
-  .muted { color: var(--muted); font-size: 0.9rem; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* Inputs & Buttons */
   input {
-    flex: 1; min-width: 160px; padding: 10px 12px;
-    border-radius: 8px; border: 1px solid #475569;
-    background: #0f172a; color: var(--text); font-size: 1rem;
+    flex: 1; min-width: 160px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--tile-border);
+    background: rgba(7, 11, 20, 0.85);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+
   button {
-    padding: 10px 16px; border: none; border-radius: 8px;
-    background: var(--accent); color: #0f172a;
-    font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #04101f;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px var(--accent-glow);
+    transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
   }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 600px) { .boards { grid-template-columns: 1fr; } }
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  .btn-secondary {
+    background: rgba(51, 65, 85, 0.7);
+    color: var(--text);
+    box-shadow: none;
+    border: 1px solid var(--tile-border);
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .btn-lock {
+    flex: 1;
+    min-width: 180px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #022c22;
+    box-shadow: 0 4px 16px var(--hide-glow);
+    font-size: 1rem;
+    padding: 14px 20px;
+  }
+
+  /* Match Header / Scoreboard */
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: rgba(7, 11, 20, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .vs-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .score-pill {
+    background: #1e293b;
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 1rem;
+    border: 1px solid var(--tile-border);
+  }
+  .vs-text { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+
+  .round-badge {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  /* Status Banner */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.55);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+  }
+
+  /* Game Boards */
+  .boards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) { .boards { grid-template-columns: 1fr; } }
+
+  .pad-box {
+    background: rgba(7, 11, 20, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .pad-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .tag-hide { color: #34d399; font-size: 0.75rem; background: rgba(16,185,129,0.15); padding: 3px 8px; border-radius: 999px; }
+  .tag-strike { color: #fb7185; font-size: 0.75rem; background: rgba(244,63,94,0.15); padding: 3px 8px; border-radius: 999px; }
+
   .grid {
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
-    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
   }
   .tile {
-    aspect-ratio: 1 / 1; border-radius: 6px;
-    background: var(--tile); border: 1px solid #475569;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.72rem; color: var(--muted); cursor: pointer;
-    user-select: none; transition: transform 0.08s;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    background: var(--tile);
+    border: 1px solid var(--tile-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s, background 0.15s, box-shadow 0.15s, border-color 0.15s;
   }
-  .tile:hover:not(.locked) { background: var(--tile-hover); }
+  .tile:hover:not(.locked) {
+    background: var(--tile-hover);
+    color: var(--text);
+    transform: scale(1.04);
+  }
+  .tile:active:not(.locked) { transform: scale(0.93); }
   .tile.locked {
-    background: var(--locked); border-color: #1e293b;
-    color: #1e293b; cursor: not-allowed;
+    background: var(--locked);
+    border-color: rgba(30, 41, 59, 0.5);
+    color: rgba(51, 65, 85, 0.45);
+    cursor: not-allowed;
   }
-  .tile.selected-hide { background: var(--hide); color: #052e16; font-weight: 800; border-color: #86efac; }
-  .tile.selected-strike { background: var(--strike); color: #fff; font-weight: 800; border-color: #fca5a5; }
-  .score {
-    display: flex; justify-content: space-between; align-items: center;
-    font-weight: 700; font-size: 1.05rem;
+  .tile.selected-hide {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #022c22;
+    border-color: #6ee7b7;
+    box-shadow: 0 0 12px var(--hide-glow);
+    transform: scale(1.05);
   }
-  .badge {
-    background: #0f172a; border: 1px solid #334155;
-    padding: 4px 10px; border-radius: 999px; font-size: 0.85rem;
+  .tile.selected-strike {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    color: #fff;
+    border-color: #fda4af;
+    box-shadow: 0 0 12px var(--strike-glow);
+    transform: scale(1.05);
+  }
+
+  /* Round History Chips */
+  .history-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .hist-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  .chip {
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-left: 4px;
+  }
+  .chip-hit { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+  .chip-miss { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
+
+  /* Leaderboard Table */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.2px;
   }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #334155; }
-  th { color: var(--muted); font-weight: 600; }
-  .hidden { display: none; }
+  th {
+    text-align: left;
+    padding: 8px;
+    color: var(--muted);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  }
+  .rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    background: #1e293b;
+    color: var(--muted);
+  }
+  .rank-1 { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4); }
+  .rank-2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.35); }
+  .rank-3 { background: rgba(251, 146, 60, 0.2); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.35); }
+  .elo { font-weight: 800; color: var(--accent); }
+
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card">
-    <h1>tileGo</h1>
-    <div class="muted">3-Round Expanding Grid (6×6 → 8×6 → 10×6). Hide on your pad, strike theirs.</div>
+  <div class="hero">
+    <h1 class="logo">
+      <span class="logo-icon"><span></span><span></span><span></span><span></span></span>
+      tileGo
+    </h1>
+    <div class="tagline">3-Round Expanding Mind Game &bull; 6×6 → 8×6 → 10×6</div>
   </div>
 
+  <!-- Lobby -->
   <div id="lobby" class="card">
     <div class="row">
-      <input id="username" placeholder="Enter username..." maxlength="20" />
+      <input id="username" placeholder="Enter your player tag..." maxlength="20" />
       <button onclick="joinGame()">Find Match</button>
     </div>
-    <div id="lobby-status" class="muted" style="margin-top:8px;"></div>
+    <div id="lobby-status" class="muted" style="margin-top:10px;"></div>
   </div>
 
+  <!-- Active Match -->
   <div id="game" class="card hidden">
-    <div class="score">
-      <span id="match-players"></span>
-      <span class="badge" id="round-badge">Round 1 / 3 (6×6)</span>
+    <div class="scoreboard">
+      <div class="vs-bar" id="match-players"></div>
+      <span class="round-badge" id="round-badge">Round 1 / 3 &bull; 6×6</span>
     </div>
-    <div id="game-status" class="muted" style="margin:8px 0 12px;"></div>
+
+    <div class="status-bar">
+      <span class="dot" id="status-dot"></span>
+      <span id="game-status">Connecting...</span>
+    </div>
 
     <div class="boards">
-      <div>
-        <h2>Your Pad <span class="muted">(Hide green)</span></h2>
+      <div class="pad-box">
+        <div class="pad-title">
+          <span>Your Pad</span>
+          <span class="tag-hide">HIDE (Green)</span>
+        </div>
         <div id="my-pad" class="grid"></div>
       </div>
-      <div>
-        <h2>Opponent Pad <span class="muted">(Strike red)</span></h2>
+
+      <div class="pad-box">
+        <div class="pad-title">
+          <span>Opponent Pad</span>
+          <span class="tag-strike">STRIKE (Red)</span>
+        </div>
         <div id="enemy-pad" class="grid"></div>
       </div>
     </div>
 
-    <div class="row" style="margin-top:14px;">
-      <button id="submit-btn" onclick="submitMove()" disabled>Lock In Move</button>
+    <div class="row" style="margin-top:16px;">
+      <button id="submit-btn" class="btn-lock" onclick="submitMove()" disabled>Lock In Move</button>
       <button id="new-match-btn" class="hidden" onclick="resetToLobby()">Play Again</button>
     </div>
 
-    <div id="history" style="margin-top:12px;" class="muted"></div>
+    <div id="history" class="history-wrap"></div>
   </div>
 
+  <!-- Leaderboard -->
   <div class="card">
-    <div class="row" style="justify-content:space-between;">
-      <h2 style="margin:0;">Leaderboard</h2>
-      <button style="padding:6px 12px; font-size:0.8rem;" onclick="loadLeaderboard()">Refresh</button>
+    <div class="section-head">
+      <h2>Global Leaderboard</h2>
+      <button class="btn-secondary" onclick="loadLeaderboard()">Refresh</button>
     </div>
-    <table style="margin-top:8px;">
-      <thead><tr><th>#</th><th>Player</th><th>ELO</th><th>W-L-D</th></tr></thead>
-      <tbody id="lb-body"><tr><td colspan="4" class="muted">Loading...</td></tr></tbody>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px;">#</th>
+          <th>Player</th>
+          <th>ELO</th>
+          <th>W-L-D</th>
+        </tr>
+      </thead>
+      <tbody id="lb-body">
+        <tr><td colspan="4" class="muted">Loading rankings...</td></tr>
+      </tbody>
     </table>
   </div>
 </div>
@@ -180,12 +484,19 @@ function updateSubmitBtn() {
   const btn = document.getElementById("submit-btn");
   const canSubmit = lastState && lastState.status === "active" && !lastState.you_submitted && myHide && myStrike;
   btn.disabled = !canSubmit;
+  if (lastState && lastState.you_submitted) {
+    btn.textContent = "Move Locked In ✓";
+  } else if (myHide && myStrike) {
+    btn.textContent = `Lock In (${tileLabel(myHide.r, myHide.c)} / ${tileLabel(myStrike.r, myStrike.c)})`;
+  } else {
+    btn.textContent = "Pick Hide & Strike Tiles";
+  }
 }
 
 async function joinGame() {
   username = document.getElementById("username").value.trim();
   if (!username) return;
-  document.getElementById("lobby-status").textContent = "Joining queue...";
+  document.getElementById("lobby-status").textContent = "Finding a match...";
   try {
     const res = await fetch(`${API}/join`, {
       method: "POST",
@@ -193,14 +504,14 @@ async function joinGame() {
       body: JSON.stringify({ username })
     });
     const data = await res.json();
-    if (!res.ok) { document.getElementById("lobby-status").textContent = data.detail || "Error"; return; }
+    if (!res.ok) { document.getElementById("lobby-status").textContent = data.detail || "Error joining."; return; }
     matchId = data.match_id;
     myHide = null; myStrike = null;
     document.getElementById("lobby").classList.add("hidden");
     document.getElementById("game").classList.remove("hidden");
     startPolling();
   } catch (e) {
-    document.getElementById("lobby-status").textContent = "Could not reach server. Is Termux + tunnel running?";
+    document.getElementById("lobby-status").textContent = "Could not reach server. Check Termux + tunnel.";
   }
 }
 
@@ -221,24 +532,28 @@ async function pollState() {
     lastState = st;
     if (roundChanged) { myHide = null; myStrike = null; }
 
-    document.getElementById("match-players").textContent =
-      `${st.player1} (${st.p1_score}) vs ${st.player2 || "..."} (${st.p2_score})`;
+    document.getElementById("match-players").innerHTML =
+      `<span>${st.player1}</span> <span class="score-pill">${st.p1_score}</span> <span class="vs-text">VS</span> <span class="score-pill">${st.p2_score}</span> <span>${st.player2 || "..."}</span>`;
     document.getElementById("round-badge").textContent =
-      `Round ${st.round} / 3 (${st.unlocked_rows}×6)`;
+      `Round ${st.round} / 3 • ${st.unlocked_rows}×6`;
 
     const statusEl = document.getElementById("game-status");
+    const dotEl = document.getElementById("status-dot");
     const newBtn = document.getElementById("new-match-btn");
 
     if (st.status === "waiting") {
-      statusEl.textContent = `Match ID: ${st.id} — Waiting for an opponent to join...`;
+      statusEl.textContent = `Match #${st.id} — Waiting for an opponent to join...`;
+      dotEl.style.background = "#facc15";
       newBtn.classList.add("hidden");
     } else if (st.status === "active") {
       statusEl.textContent = st.you_submitted
         ? "Move locked in! Waiting for opponent..."
-        : "Pick 1 tile on YOUR pad (green) and 1 tile on OPPONENT'S pad (red).";
+        : "Select 1 green tile to HIDE and 1 red tile to STRIKE.";
+      dotEl.style.background = st.you_submitted ? "#facc15" : "#10b981";
       newBtn.classList.add("hidden");
     } else {
-      statusEl.textContent = st.winner === "DRAW" ? "Match finished — DRAW!" : `Match finished — Winner: ${st.winner}!`;
+      statusEl.textContent = st.winner === "DRAW" ? "Match Over — It's a Draw!" : `Match Over — Winner: ${st.winner}!`;
+      dotEl.style.background = "#38bdf8";
       newBtn.classList.remove("hidden");
       clearInterval(pollTimer);
       loadLeaderboard();
@@ -249,11 +564,15 @@ async function pollState() {
 
     const histEl = document.getElementById("history");
     if (st.history.length) {
-      histEl.innerHTML = st.history.map(h =>
-        `R${h.round_num}: ${st.player1} ${h.p1_hit ? "HIT" : "miss"} | ${st.player2} ${h.p2_hit ? "HIT" : "miss"}`
-      ).join("<br/>");
+      histEl.innerHTML = st.history.map(h => `
+        <div class="hist-row">
+          <span class="muted"><strong>R${h.round_num}</strong></span>
+          <span>${st.player1} <span class="chip ${h.p1_hit ? "chip-hit" : "chip-miss"}">${h.p1_hit ? "HIT" : "MISS"}</span></span>
+          <span>${st.player2} <span class="chip ${h.p2_hit ? "chip-hit" : "chip-miss"}">${h.p2_hit ? "HIT" : "MISS"}</span></span>
+        </div>
+      `).join("");
     } else {
-      histEl.textContent = "";
+      histEl.innerHTML = "";
     }
   } catch (e) {}
 }
@@ -285,10 +604,19 @@ async function loadLeaderboard() {
     const res = await fetch(`${API}/leaderboard`);
     const rows = await res.json();
     const tbody = document.getElementById("lb-body");
-    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="4" class="muted">No matches yet.</td></tr>'; return; }
-    tbody.innerHTML = rows.map((r, i) =>
-      `<tr><td>${i+1}</td><td>${r.username}</td><td>${r.elo}</td><td>${r.wins}-${r.losses}-${r.draws}</td></tr>`
-    ).join("");
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="muted">No matches played yet. Be the first!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((r, i) => {
+      const rankClass = i < 3 ? `rank rank-${i + 1}` : "rank";
+      return `<tr>
+        <td><span class="${rankClass}">${i + 1}</span></td>
+        <td><strong>${r.username}</strong></td>
+        <td class="elo">${r.elo}</td>
+        <td class="muted">${r.wins}-${r.losses}-${r.draws}</td>
+      </tr>`;
+    }).join("");
   } catch (e) {}
 }
 
